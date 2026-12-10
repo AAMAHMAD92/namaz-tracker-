@@ -22,7 +22,17 @@
   var to = new URLSearchParams(location.search).get('to') || 'namaz://auth-callback';
   // Only ever hand the session to this app's own links.
   if (!/^(exp|namaz):\/\//.test(to)) to = 'namaz://auth-callback';
-  var target = to + location.hash;
+  var tokens = location.hash.slice(1);
+  var scheme = to.split('://')[0];
+  var rest = to.split('://')[1];
+  var target;
+  if (/Android/i.test(navigator.userAgent)) {
+    // Android Chrome only opens app links reliably as intent:// URLs naming the app package.
+    var pkg = scheme === 'exp' ? 'host.exp.exponent' : 'com.namaztracker.app';
+    target = 'intent://' + rest + (rest.indexOf('?') < 0 ? '?' : '&') + tokens + '#Intent;scheme=' + scheme + ';package=' + pkg + ';end';
+  } else {
+    target = to + '#' + tokens;
+  }
   document.getElementById('go').href = target;
   location.replace(target);
 </script>
